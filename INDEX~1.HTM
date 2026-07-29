@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f8f4f0">
+<link rel="manifest" href="./manifest.json">
+<title>词根小屋</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Comfortaa:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════ */
+/*  VARIABLES                                  */
+/* ═══════════════════════════════════════════ */
+:root {
+  --bg: #f8f4f0;
+  --bg2: #fdf9f6;
+  --card: #ffffff;
+  --card-hover: #fffcfa;
+  --shadow: rgba(200, 185, 170, 0.1);
+  --shadow-md: rgba(200, 185, 170, 0.15);
+  --text: #6b5e54;
+  --text-soft: #a89b91;
+  --text-faint: #c4b8ae;
+
+  --cream: #f5ede5;
+  --cream-deep: #ecdfd4;
+  --latte: #d4c4b0;
+  --mocha: #c4b5a4;
+
+  --pink: #f2c4c8;
+  --pink-soft: #fdf2f3;
+  --pink-deep: #e8a5ab;
+  --rose: #f5d5d8;
+
+  --blue: #c0d4e8;
+  --blue-soft: #edf3f9;
+  --blue-deep: #a0bcd8;
+  --sky: #d8e8f5;
+
+  --mint: #bdd8cb;
+  --mint-soft: #eef6f1;
+  --mint-deep: #9cc4ad;
+  --sage: #d0e4d8;
+
+  --lilac: #d4c8e0;
+  --lilac-soft: #f0ecf5;
+
+  --border: #e8dfd6;
+  --border-dash: #d4c8bc;
+  --gingham: rgba(196, 181, 164, 0.08);
+
+  --r: 20px;
+  --r-sm: 14px;
+  --r-xs: 10px;
+  --nav-h: 72px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  font-family: 'Comfortaa', 'Quicksand', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════════ */
+/*  GINGHAM + POLKA DOT BG                    */
+/* ═══════════════════════════════════════════ */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(196,181,164,0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* ═══════════════════════════════════════════ */
+/*  FLOATING DECORATIONS                       */
+/* ═══════════════════════════════════════════ */
+.float-deco {
+  position: fixed;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.35;
+}
+.float-star {
+  font-size: 16px;
+  animation: floatStar 6s ease-in-out infinite;
+}
+.float-heart {
+  font-size: 14px;
+  animation: floatHeart 8s ease-in-out infinite;
+}
+@keyframes floatStar {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(15deg); }
+}
+@keyframes floatHeart {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.1); }
+}
+
+/* ═══════════════════════════════════════════ */
+/*  APP SHELL                                  */
+/* ═══════════════════════════════════════════ */
+#app {
+  position: relative; z-index: 1;
+  height: 100%;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.page {
+  display: none;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 16px calc(var(--nav-h) + var(--safe-b) + 20px);
+  -webkit-overflow-scrolling: touch;
+}
+.page.active { display: block; height: 100%; overflow-y: auto; }
+
+/* ═══════════════════════════════════════════ */
+/*  HEADER                                     */
+/* ═══════════════════════════════════════════ */
+.header {
+  text-align: center;
+  padding: 20px 0 12px;
+  position: relative;
+}
+.header-frame {
+  display: inline-block;
+  position: relative;
+  padding: 8px 32px;
+}
+.header-frame::before {
+  content: '☆';
+  position: absolute;
+  left: 0; top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: var(--mocha);
+  opacity: 0.5;
+}
+.header-frame::after {
+  content: '☆';
+  position: absolute;
+  right: 0; top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: var(--mocha);
+  opacity: 0.5;
+}
+.header h1 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 2px;
+}
+.header .subtitle {
+  font-size: 10px;
+  color: var(--text-soft);
+  margin-top: 4px;
+  letter-spacing: 3px;
+}
+.header-line {
+  margin: 8px auto 0;
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-dash), transparent);
+}
+.header-dots {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.header-dots span {
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: var(--mocha);
+  opacity: 0.4;
+}
+
+/* ═══════════════════════════════════════════ */
+/*  BOTTOM NAV                                 */
+/* ═══════════════════════════════════════════ */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: calc(var(--nav-h) + var(--safe-b));
+  padding-bottom: var(--safe-b);
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 100;
+}
+.nav-item {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+  padding: 8px 18px;
+  border: none; background: none;
+  color: var(--text-faint);
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+}
+.nav-item .nav-icon {
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 10px;
+  font-size: 17px;
+  transition: all 0.3s;
+}
+.nav-item.active {
+  color: var(--text);
+}
+.nav-item.active .nav-icon {
+  background: var(--cream);
+  box-shadow: 0 2px 8px rgba(196,181,164,0.2);
+  transform: translateY(-2px);
+}
+
+/* ═══════════════════════════════════════════ */
+/*  CARDS                                      */
+/* ═══════════════════════════════════════════ */
+.card {
+  background: var(--card);
+  border-radius: var(--r);
+  padding: 20px;
+  box-shadow: 0 2px 16px var(--shadow);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+  position: relative;
+}
+/* gingham overlay on cards */
+.card-gingham {
+  background:
+    linear-gradient(45deg, var(--gingham) 25%, transparent 25%, transparent 75%, var(--gingham) 75%),
+    linear-gradient(45deg, var(--gingham) 25%, transparent 25%, transparent 75%, var(--gingham) 75%),
+    var(--card);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+/* dashed border card */
+.card-dashed {
+  border: 2px dashed var(--border-dash);
+  background: var(--bg2);
+}
+/* ribbon tab at top */
+.card-ribbon {
+  position: relative;
+  padding-top: 32px;
+}
+.card-ribbon::before {
+  content: attr(data-ribbon);
+  position: absolute;
+  top: 0; left: 20px;
+  background: var(--pink);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 5px 14px 7px;
+  border-radius: 0 0 var(--r-xs) var(--r-xs);
+}
+/* washi tape effect */
+.card-washi::after {
+  content: '';
+  position: absolute;
+  top: -4px; left: 30%;
+  width: 80px; height: 18px;
+  background: var(--rose);
+  opacity: 0.5;
+  transform: rotate(-2deg);
+  border-radius: 2px;
+}
+
+/* corner decoration */
+.card-corner::before {
+  content: '✦';
+  position: absolute;
+  top: 10px; right: 14px;
+  font-size: 10px;
+  color: var(--mocha);
+  opacity: 0.3;
+}
+.card-corner::after {
+  content: '♡';
+  position: absolute;
+  bottom: 10px; left: 14px;
+  font-size: 10px;
+  color: var(--pink);
+  opacity: 0.3;
+}
+
+/* ═══════════════════════════════════════════ */
+/*  BUTTONS                                    */
+/* ═══════════════════════════════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center; justify-content: center;
+  gap: 6px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 50px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+  letter-spacing: 0.5px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--mocha), var(--latte));
+  color: white;
+  box-shadow: 0 4px 16px rgba(196,181,164,0.35);
+}
+.btn-primary:active {
+  transform: scale(0.96);
+  box-shadow: 0 2px 8px rgba(196,181,164,0.25);
+}
+.btn-secondary {
+  background: var(--cream);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-small { padding: 8px 16px; font-size: 11px; }
+
+.btn-cute {
+  background: var(--pink-soft);
+  color: var(--pink-deep);
+  border: 1.5px dashed var(--pink);
+}
+
+/* ═══════════════════════════════════════════ */
+/*  TAGS                                       */
+/* ═══════════════════════════════════════════ */
+.tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.tag-pink { background: var(--pink-soft); color: var(--pink-deep); border: 1px solid var(--rose); }
+.tag-blue { background: var(--blue-soft); color: var(--blue-deep); border: 1px solid var(--sky); }
+.tag-mint { background: var(--mint-soft); color: var(--mint-deep); border: 1px solid var(--sage); }
+.tag-lilac { background: var(--lilac-soft); color: #9a8aae; border: 1px solid var(--lilac); }
+
+/* ═══════════════════════════════════════════ */
+/*  FORM ELEMENTS                              */
+/* ═══════════════════════════════════════════ */
+input, textarea {
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 12px 16px;
+  background: var(--bg2);
+  width: 100%;
+  outline: none;
+  transition: all 0.25s;
+}
+input:focus, textarea:focus {
+  border-color: var(--mocha);
+  background: var(--card);
+  box-shadow: 0 0 0 3px rgba(196,181,164,0.1);
+}
+textarea {
+  resize: vertical;
+  min-height: 100px;
+  line-height: 1.8;
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 1px;
+}
+.section-title .bar {
+  width: 3px; height: 14px;
+  background: linear-gradient(180deg, var(--pink), var(--mocha));
+  border-radius: 2px;
+}
+.section-title .deco-end {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+/* ═══════════════════════════════════════════ */
+/*  DIVIDER                                    */
+/* ═══════════════════════════════════════════ */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0;
+  color: var(--text-faint);
+  font-size: 10px;
+}
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-dash), transparent);
+}
+
+/* ═══════════════════════════════════════════ */
+/*  PAGE: IMPORT                               */
+/* ═══════════════════════════════════════════ */
+.import-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 14px;
+  background: var(--cream);
+  border-radius: 50px;
+  padding: 3px;
+}
+.import-tab {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 50px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+.import-tab.active {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+.ocr-zone {
+  border: 2px dashed var(--border-dash);
+  border-radius: var(--r);
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 80%, var(--pink-soft) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, var(--blue-soft) 0%, transparent 50%),
+    var(--bg2);
+}
+.ocr-zone:active { border-color: var(--mocha); }
+.ocr-zone input[type="file"] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer;
+}
+.ocr-zone .icon { font-size: 32px; margin-bottom: 8px; }
+.ocr-zone p { font-size: 12px; line-height: 1.6; }
+.ocr-zone .hint { font-size: 10px; color: var(--mocha); margin-top: 4px; }
+
+.word-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.word-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  animation: chipIn 0.3s ease;
+}
+@keyframes chipIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.word-chip .remove {
+  width: 16px; height: 16px;
+  border: none;
+  background: var(--rose);
+  border-radius: 50%;
+  font-size: 9px;
+  color: white;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.word-count {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-soft);
+  margin-top: 8px;
+}
+
+.generate-bar {
+  position: sticky;
+  bottom: 0;
+  padding: 14px 0;
+  display: flex;
+  gap: 8px;
+}
+.generate-bar .btn { flex: 1; }
+
+/* ═══════════════════════════════════════════ */
+/*  PAGE: STUDY                                */
+/* ═══════════════════════════════════════════ */
+.study-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 0 4px;
+}
+.progress-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--cream);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--mint), var(--blue), var(--pink));
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+.progress-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+/* flashcard */
+.flashcard-container {
+  flex: 1;
+  perspective: 1200px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8px;
+}
+.flashcard {
+  width: 100%;
+  max-width: 380px;
+  min-height: 440px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.flashcard.flipped { transform: rotateY(180deg); }
+
+.flashcard-front, .flashcard-back {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--r);
+  background: var(--card);
+  border: 2px solid var(--border);
+  padding: 24px 20px;
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+}
+/* front card gingham bg */
+.flashcard-front {
+  background:
+    linear-gradient(45deg, var(--gingham) 25%, transparent 25%, transparent 75%, var(--gingham) 75%),
+    linear-gradient(45deg, var(--gingham) 25%, transparent 25%, transparent 75%, var(--gingham) 75%),
+    var(--card);
+  background-size: 14px 14px;
+  background-position: 0 0, 7px 7px;
+  box-shadow: 0 4px 24px var(--shadow-md), 0 0 0 4px var(--cream);
+}
+.flashcard-front::before {
+  content: '·  ✦  ·  ♡  ·  ✦  ·';
+  display: block;
+  text-align: center;
+  font-size: 9px;
+  color: var(--text-faint);
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+  background: var(--bg2);
+  box-shadow: 0 4px 24px var(--shadow-md), 0 0 0 4px var(--cream);
+}
+
+.card-word {
+  text-align: center;
+  margin-bottom: 16px;
+  padding: 16px 0;
+  position: relative;
+}
+.card-word::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--mocha), transparent);
+  margin: 12px auto 0;
+}
+.card-word h2 {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 2px;
+}
+.card-word .phonetic {
+  font-size: 13px;
+  color: var(--text-soft);
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+.quiz-section { margin-top: auto; }
+.quiz-label {
+  font-size: 11px;
+  color: var(--text-soft);
+  font-weight: 600;
+  margin-bottom: 12px;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+.quiz-options {
+  display: flex; flex-direction: column;
+  gap: 8px;
+}
+.quiz-option {
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.quiz-option:active { transform: scale(0.98); }
+.quiz-option .check {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  transition: all 0.2s;
+}
+.quiz-option.selected {
+  border-color: var(--mocha);
+  background: var(--cream);
+}
+.quiz-option.selected .check {
+  background: var(--mocha);
+  border-color: var(--mocha);
+  color: white;
+}
+.quiz-option.correct {
+  border-color: var(--mint);
+  background: var(--mint-soft);
+}
+.quiz-option.correct .check {
+  background: var(--mint-deep);
+  border-color: var(--mint-deep);
+  color: white;
+}
+.quiz-option.wrong {
+  border-color: var(--pink);
+  background: var(--pink-soft);
+}
+.quiz-option.wrong .check {
+  background: var(--pink-deep);
+  border-color: var(--pink-deep);
+  color: white;
+}
+
+.quiz-submit {
+  margin-top: 16px;
+  text-align: center;
+}
+
+/* ═══════════════════════════════════════════ */
+/*  ANALYSIS (back of card + dictionary)       */
+/* ═══════════════════════════════════════════ */
+.analysis-section {
+  margin-bottom: 18px;
+  position: relative;
+}
+.analysis-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--mocha);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.analysis-label .dot {
+  width: 5px; height: 5px;
+  background: var(--pink);
+  border-radius: 50%;
+}
+.analysis-label .line {
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--border-dash), transparent);
+}
+
+.etymology-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.etym-part {
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid;
+}
+
+.story-box {
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--text);
+  padding: 14px 16px;
+  background:
+    linear-gradient(135deg, var(--cream) 0%, var(--bg2) 100%);
+  border-radius: var(--r-sm);
+  border-left: 3px solid var(--mocha);
+  position: relative;
+}
+.story-box::before {
+  content: '"';
+  position: absolute;
+  top: 4px; left: 8px;
+  font-size: 28px;
+  color: var(--mocha);
+  opacity: 0.2;
+  font-family: serif;
+}
+
+.meaning-item {
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--border);
+}
+.meaning-item:last-child { border-bottom: none; }
+.meaning-item.missed {
+  background: linear-gradient(135deg, var(--pink-soft), var(--rose));
+  margin: 4px -12px;
+  padding: 12px;
+  border-radius: var(--r-xs);
+  border: 1px dashed var(--pink);
+  border-bottom: 1px dashed var(--pink);
+}
+.meaning-item .pos {
+  font-size: 10px;
+  color: var(--blue-deep);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.meaning-item .cn {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 3px 0;
+  color: var(--text);
+}
+.meaning-item .example {
+  font-size: 11px;
+  color: var(--text-soft);
+  font-style: italic;
+  line-height: 1.7;
+  margin-top: 4px;
+}
+.meaning-item .example-cn {
+  font-size: 11px;
+  color: var(--text-soft);
+  line-height: 1.6;
+}
+
+.synonym-card {
+  padding: 12px 14px;
+  background: var(--card);
+  border-radius: var(--r-sm);
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  position: relative;
+}
+.synonym-card::before {
+  content: 'VS';
+  position: absolute;
+  top: 8px; right: 10px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-faint);
+  letter-spacing: 1px;
+}
+.synonym-card .syn-word {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text);
+}
+.synonym-card .syn-diff {
+  font-size: 11px;
+  color: var(--text);
+  margin: 6px 0;
+  line-height: 1.8;
+  padding-left: 10px;
+  border-left: 2px solid var(--blue);
+}
+.synonym-card .syn-example {
+  font-size: 11px;
+  color: var(--text-soft);
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.study-nav {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.study-nav .btn { flex: 1; }
+
+/* empty state */
+.empty-state {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  color: var(--text-soft);
+  gap: 12px;
+  padding: 40px 20px;
+}
+.empty-state .icon { font-size: 42px; opacity: 0.8; }
+.empty-state p { font-size: 13px; line-height: 1.8; }
+.empty-state .hint {
+  font-size: 10px;
+  color: var(--text-faint);
+  margin-top: 4px;
+}
+
+/* ═══════════════════════════════════════════ */
+/*  PAGE: DICTIONARY                           */
+/* ═══════════════════════════════════════════ */
+.search-bar {
+  position: relative;
+  margin-bottom: 14px;
+}
+.search-bar input {
+  padding: 14px 16px 14px 44px;
+  border-radius: 50px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  font-size: 13px;
+  box-shadow: 0 2px 12px var(--shadow);
+}
+.search-bar .search-icon {
+  position: absolute;
+  left: 18px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 15px;
+  color: var(--text-soft);
+}
+.dict-result { flex: 1; }
+.dict-loading {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-soft);
+}
+.dict-loading .spinner {
+  width: 28px; height: 28px;
+  border: 2.5px solid var(--cream);
+  border-top-color: var(--mocha);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 10px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ═══════════════════════════════════════════ */
+/*  PAGE: SETTINGS                             */
+/* ═══════════════════════════════════════════ */
+.setting-group { margin-bottom: 20px; }
+.setting-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-soft);
+  margin-bottom: 10px;
+  line-height: 1.6;
+}
+.exam-options {
+  display: flex;
+  gap: 8px;
+}
+.exam-option {
+  flex: 1;
+  padding: 14px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-soft);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.25s;
+  position: relative;
+}
+.exam-option.active {
+  border-color: var(--mocha);
+  background: var(--cream);
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(196,181,164,0.15);
+}
+.exam-option.active::after {
+  content: '♡';
+  position: absolute;
+  top: -6px; right: -4px;
+  font-size: 12px;
+  color: var(--pink);
+}
+
+.api-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--r-xs);
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+.api-status.connected { background: var(--mint-soft); color: var(--mint-deep); border: 1px solid var(--sage); }
+.api-status.disconnected { background: var(--pink-soft); color: var(--pink-deep); border: 1px solid var(--rose); }
+
+.data-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.about-text {
+  font-size: 12px;
+  color: var(--text-soft);
+  line-height: 2;
+  text-align: center;
+  padding: 8px 0;
+}
+.about-text .ver {
+  display: inline-block;
+  padding: 3px 10px;
+  background: var(--cream);
+  border-radius: 50px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--mocha);
+  margin-bottom: 4px;
+}
+
+/* ═══════════════════════════════════════════ */
+/*  LOADING OVERLAY                            */
+/* ═══════════════════════════════════════════ */
+.loading-overlay {
+  position: fixed; inset: 0;
+  background: rgba(248,244,240,0.92);
+  backdrop-filter: blur(12px);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  gap: 16px;
+}
+.loading-overlay.show { display: flex; }
+.loading-dots {
+  display: flex; gap: 6px;
+}
+.loading-dots span {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  animation: loadBounce 1.2s ease-in-out infinite;
+}
+.loading-dots span:nth-child(1) { background: var(--pink); animation-delay: 0s; }
+.loading-dots span:nth-child(2) { background: var(--blue); animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { background: var(--mint); animation-delay: 0.4s; }
+@keyframes loadBounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+.loading-overlay p {
+  font-size: 13px;
+  color: var(--text-soft);
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+/* ═══════════════════════════════════════════ */
+/*  TOAST                                      */
+/* ═══════════════════════════════════════════ */
+.toast {
+  position: fixed;
+  top: 24px; left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  padding: 10px 24px;
+  background: var(--text);
+  color: white;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 600;
+  z-index: 300;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ═══════════════════════════════════════════ */
+/*  SCROLLBAR                                  */
+/* ═══════════════════════════════════════════ */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--cream-deep); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- floating decorations -->
+<span class="float-deco float-star" style="top:12%;left:8%">✦</span>
+<span class="float-deco float-heart" style="top:25%;right:12%;animation-delay:1s">♡</span>
+<span class="float-deco float-star" style="top:45%;left:5%;animation-delay:2s;font-size:12px">☆</span>
+<span class="float-deco float-heart" style="top:60%;right:8%;animation-delay:3s;font-size:10px">✿</span>
+<span class="float-deco float-star" style="top:75%;left:10%;animation-delay:4s;font-size:11px">·</span>
+<span class="float-deco float-heart" style="top:85%;right:15%;animation-delay:2s;font-size:12px">☆</span>
+<span class="float-deco float-star" style="top:15%;right:25%;animation-delay:5s;font-size:10px">♡</span>
+
+<div id="app">
+  <!-- ===== PAGE: IMPORT ===== -->
+  <div id="page-import" class="page active">
+    <div class="header">
+      <div class="header-frame">
+        <h1>词根小屋</h1>
+      </div>
+      <div class="subtitle">DEEP WORD ANALYSIS</div>
+      <div class="header-line"></div>
+      <div class="header-dots"><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="import-tabs">
+      <button class="import-tab active" data-tab="text" onclick="switchImportTab('text')">✏️ 手动输入</button>
+      <button class="import-tab" data-tab="ocr" onclick="switchImportTab('ocr')">📷 截图识别</button>
+    </div>
+
+    <div id="import-text" class="card card-corner">
+      <textarea id="word-input" placeholder="输入或粘贴单词，每行一个或用空格/逗号分隔 ~&#10;&#10;abandon&#10;elaborate, comprehensive&#10;sophisticated eloquent"></textarea>
+      <div class="word-count" id="word-count"></div>
+    </div>
+
+    <div id="import-ocr" class="card" style="display:none">
+      <div class="ocr-zone" id="ocr-zone">
+        <input type="file" accept="image/*" onchange="handleOCR(event)" id="ocr-input">
+        <div class="icon">📷</div>
+        <p>点击上传截图或拍照</p>
+        <div class="hint">✦ 自动识别图片中的英文单词 ✦</div>
+      </div>
+      <div id="ocr-status" style="display:none;text-align:center;margin-top:12px;font-size:12px;color:var(--text-soft)"></div>
+    </div>
+
+    <div id="word-preview-area" style="display:none">
+      <div class="section-title">
+        <span class="bar"></span>已识别的单词<span class="deco-end">✦</span>
+      </div>
+      <div class="word-preview" id="word-preview"></div>
+    </div>
+
+    <div class="divider">♡ ✦ ♡</div>
+
+    <div class="generate-bar">
+      <button class="btn btn-secondary" onclick="clearWords()">清空</button>
+      <button class="btn btn-primary" onclick="generateAnalysis()">✨ 生成解析</button>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: STUDY ===== -->
+  <div id="page-study" class="page">
+    <div class="header">
+      <div class="header-frame">
+        <h1>互动学习</h1>
+      </div>
+      <div class="subtitle">INTERACTIVE STUDY</div>
+      <div class="header-line"></div>
+      <div class="header-dots"><span></span><span></span><span></span></div>
+    </div>
+    <div id="study-content">
+      <div class="empty-state">
+        <div class="icon">📚</div>
+        <p>还没有要学习的单词</p>
+        <div class="hint">先去导入页面添加一些吧 ~</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: DICTIONARY ===== -->
+  <div id="page-dict" class="page">
+    <div class="header">
+      <div class="header-frame">
+        <h1>词典查询</h1>
+      </div>
+      <div class="subtitle">DICTIONARY</div>
+      <div class="header-line"></div>
+      <div class="header-dots"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="dict-input" placeholder="输入要查询的单词 ..." onkeydown="if(event.key==='Enter')dictSearch()">
+    </div>
+
+    <div class="dict-result" id="dict-result">
+      <div class="empty-state">
+        <div class="icon">🔎</div>
+        <p>输入一个单词</p>
+        <div class="hint">获取完整的词根词源解析 ✦</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: SETTINGS ===== -->
+  <div id="page-settings" class="page">
+    <div class="header">
+      <div class="header-frame">
+        <h1>设置</h1>
+      </div>
+      <div class="subtitle">SETTINGS</div>
+      <div class="header-line"></div>
+      <div class="header-dots"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="card card-dashed card-corner">
+      <div class="setting-group">
+        <div class="section-title"><span class="bar"></span>考试类型</div>
+        <div class="setting-label">选择你的目标考试，影响例句难度和词汇范围</div>
+        <div class="exam-options">
+          <button class="exam-option active" data-exam="cet6" onclick="setExam('cet6')">六级</button>
+          <button class="exam-option" data-exam="ielts" onclick="setExam('ielts')">雅思</button>
+          <button class="exam-option" data-exam="toefl" onclick="setExam('toefl')">托福</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-corner">
+      <div class="setting-group">
+        <div class="section-title"><span class="bar"></span>API 设置</div>
+        <div class="setting-label">填入你的 Cloudflare Worker URL</div>
+        <input type="url" id="api-url" placeholder="https://your-worker.workers.dev" onchange="saveApiUrl()">
+        <div id="api-status" class="api-status disconnected">⚪ 未连接</div>
+      </div>
+    </div>
+
+    <div class="card card-gingham">
+      <div class="setting-group">
+        <div class="section-title"><span class="bar"></span>数据管理</div>
+        <div class="setting-label" id="data-info">已存储 0 个单词的解析数据</div>
+        <div class="data-actions">
+          <button class="btn btn-cute btn-small" onclick="exportData()">📦 导出</button>
+          <button class="btn btn-cute btn-small" onclick="importDataClick()">📥 导入</button>
+          <input type="file" id="import-data-input" accept=".json" style="display:none" onchange="importData(event)">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="about-text">
+        <span class="ver">v1.0</span><br>
+        词根小屋 · 深度理解每一个单词<br>
+        <span style="font-size:10px">Powered by DeepSeek AI</span><br>
+        <span style="font-size:16px;opacity:0.3">☆ ♡ ✦ ♡ ☆</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-page="import" onclick="switchPage('import')">
+      <div class="nav-icon">📝</div><span>导入</span>
+    </button>
+    <button class="nav-item" data-page="study" onclick="switchPage('study')">
+      <div class="nav-icon">🎴</div><span>学习</span>
+    </button>
+    <button class="nav-item" data-page="dict" onclick="switchPage('dict')">
+      <div class="nav-icon">📖</div><span>词典</span>
+    </button>
+    <button class="nav-item" data-page="settings" onclick="switchPage('settings')">
+      <div class="nav-icon">⚙️</div><span>设置</span>
+    </button>
+  </nav>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loading">
+  <div class="loading-dots"><span></span><span></span><span></span></div>
+  <p id="loading-text">正在生成解析 ...</p>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- Tesseract.js for OCR -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<script>
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let state = {
+  examType: localStorage.getItem('examType') || 'cet6',
+  apiUrl: localStorage.getItem('apiUrl') || '',
+  wordBank: JSON.parse(localStorage.getItem('wordBank') || '{}'),
+  studyIndex: 0,
+  studyData: [],
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.exam-option').forEach(b =>
+    b.classList.toggle('active', b.dataset.exam === state.examType));
+  const apiInput = document.getElementById('api-url');
+  if (state.apiUrl) { apiInput.value = state.apiUrl; checkApiStatus(); }
+  updateDataInfo();
+});
+
+// ═══════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n =>
+    n.classList.toggle('active', n.dataset.page === page));
+}
+
+function switchImportTab(tab) {
+  document.querySelectorAll('.import-tab').forEach(t =>
+    t.classList.toggle('active', t.dataset.tab === tab));
+  document.getElementById('import-text').style.display = tab === 'text' ? 'block' : 'none';
+  document.getElementById('import-ocr').style.display = tab === 'ocr' ? 'block' : 'none';
+}
+
+// ═══════════════════════════════════════════
+//  WORD INPUT
+// ═══════════════════════════════════════════
+const wordInput = document.getElementById('word-input');
+wordInput.addEventListener('input', () => {
+  const words = parseWords(wordInput.value);
+  document.getElementById('word-count').textContent =
+    words.length > 0 ? `✦ 已输入 ${words.length} 个单词` : '';
+});
+
+function parseWords(text) {
+  return text.split(/[\n,;\s]+/)
+    .map(w => w.trim().toLowerCase().replace(/[^a-z'-]/g, ''))
+    .filter(w => w.length > 1);
+}
+
+function getWords() {
+  const textWords = parseWords(wordInput.value);
+  const previewWords = [...document.querySelectorAll('#word-preview .word-chip')]
+    .map(c => c.dataset.word);
+  return [...new Set([...textWords, ...previewWords])];
+}
+
+function clearWords() {
+  wordInput.value = '';
+  document.getElementById('word-count').textContent = '';
+  document.getElementById('word-preview').innerHTML = '';
+  document.getElementById('word-preview-area').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════
+//  OCR
+// ═══════════════════════════════════════════
+async function handleOCR(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const status = document.getElementById('ocr-status');
+  status.style.display = 'block';
+  status.textContent = '正在识别中 ...';
+
+  try {
+    const result = await Tesseract.recognize(file, 'eng', {
+      logger: m => {
+        if (m.status === 'recognizing text')
+          status.textContent = `识别中 ... ${Math.round(m.progress * 100)}%`;
+      }
+    });
+    const words = result.data.text
+      .split(/[\n,;\s]+/)
+      .map(w => w.trim().toLowerCase().replace(/[^a-z'-]/g, ''))
+      .filter(w => w.length > 2);
+    const unique = [...new Set(words)];
+
+    if (unique.length === 0) {
+      status.textContent = '未识别到英文单词，换一张图试试 ~';
+      return;
+    }
+    status.textContent = `识别完成！找到 ${unique.length} 个单词 ✦`;
+
+    const preview = document.getElementById('word-preview');
+    document.getElementById('word-preview-area').style.display = 'block';
+    unique.forEach(word => {
+      if (!preview.querySelector(`[data-word="${word}"]`)) {
+        const chip = document.createElement('span');
+        chip.className = 'word-chip';
+        chip.dataset.word = word;
+        chip.innerHTML = `${word}<button class="remove" onclick="this.parentElement.remove()">×</button>`;
+        preview.appendChild(chip);
+      }
+    });
+    showToast(`识别到 ${unique.length} 个单词`);
+  } catch (err) {
+    status.textContent = '识别失败：' + err.message;
+  }
+  event.target.value = '';
+}
+
+// ═══════════════════════════════════════════
+//  GENERATE ANALYSIS
+// ═══════════════════════════════════════════
+async function generateAnalysis() {
+  const words = getWords();
+  if (words.length === 0) { showToast('请先输入一些单词 ~'); return; }
+  if (!state.apiUrl) { showToast('请先在设置中填入 API 地址'); switchPage('settings'); return; }
+
+  showLoading('正在为 ' + words.length + ' 个单词生成解析 ...');
+  try {
+    const batches = [];
+    for (let i = 0; i < words.length; i += 5) batches.push(words.slice(i, i + 5));
+
+    let processed = 0;
+    for (const batch of batches) {
+      const newWords = batch.filter(w => !state.wordBank[w]);
+      if (newWords.length === 0) { processed += batch.length; continue; }
+      updateLoading(`解析中 (${processed}/${words.length}) ...`);
+
+      const response = await fetch(state.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ words: newWords, examType: state.examType }),
+      });
+      if (!response.ok) throw new Error('API 请求失败: ' + response.status);
+      const data = await response.json();
+      if (data.error) throw new Error(data.error);
+
+      data.results.forEach(r => {
+        if (r && r.word) state.wordBank[r.word.toLowerCase()] = r;
+      });
+      processed += batch.length;
+    }
+
+    localStorage.setItem('wordBank', JSON.stringify(state.wordBank));
+    updateDataInfo();
+    state.studyData = words.map(w => state.wordBank[w]).filter(Boolean);
+    state.studyIndex = 0;
+    hideLoading();
+    showToast('解析完成！');
+    renderStudyCard();
+    switchPage('study');
+  } catch (err) {
+    hideLoading();
+    showToast('失败：' + err.message);
+  }
+}
+
+// ═══════════════════════════════════════════
+//  STUDY MODE
+// ═══════════════════════════════════════════
+function renderStudyCard() {
+  const container = document.getElementById('study-content');
+  if (state.studyData.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📚</div><p>还没有要学习的单词</p><div class="hint">先去导入页面添加一些吧 ~</div></div>`;
+    return;
+  }
+  const data = state.studyData[state.studyIndex];
+  if (!data || !data.meanings) { state.studyIndex++; if (state.studyIndex < state.studyData.length) renderStudyCard(); return; }
+
+  const progress = ((state.studyIndex + 1) / state.studyData.length * 100).toFixed(0);
+  const correctMeanings = data.meanings.map(m => m.chinese);
+
+  const distractors = [
+    '承认；允许','拒绝；否认','推迟；延期','增强；加强','减少；缩小',
+    '建立；创立','破坏；摧毁','获得；取得','失去；丧失','维持；保持',
+    '改变；修改','提供；供给','需要；要求','包含；包括','排除；去除',
+    '同意；赞成','反对；抵制','促进；推动','阻碍；妨碍','产生；引起',
+    '消除；消灭','揭示；显露','隐藏；掩盖','评估；估计','忽视；忽略',
+    '强调；着重','暗示；意味着','明确地说明'
+  ].filter(d => !correctMeanings.some(c =>
+    c.includes(d.split('；')[0]) || d.includes(c.split('；')[0])
+  )).sort(() => Math.random() - 0.5).slice(0, Math.max(2, 4 - correctMeanings.length));
+
+  const allOptions = [...correctMeanings, ...distractors].sort(() => Math.random() - 0.5);
+
+  container.innerHTML = `
+    <div class="study-progress">
+      <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+      <div class="progress-text">${state.studyIndex + 1} / ${state.studyData.length}</div>
+    </div>
+    <div class="flashcard-container">
+      <div class="flashcard" id="flashcard">
+        <div class="flashcard-front">
+          <div class="card-word">
+            <h2>${data.word}</h2>
+            <div class="phonetic">${data.phonetic || ''}</div>
+          </div>
+          <div class="quiz-section">
+            <div class="quiz-label">请选出所有中文含义（可多选）</div>
+            <div class="quiz-options" id="quiz-options">
+              ${allOptions.map(opt => `
+                <button class="quiz-option" data-option="${opt}" data-correct="${correctMeanings.includes(opt)}" onclick="toggleOption(this)">
+                  <span class="check"></span>
+                  <span>${opt}</span>
+                </button>`).join('')}
+            </div>
+            <div class="quiz-submit">
+              <button class="btn btn-primary" onclick="submitQuiz()">确认答案 →</button>
+            </div>
+          </div>
+        </div>
+        <div class="flashcard-back">${renderAnalysis(data, correctMeanings)}</div>
+      </div>
+    </div>
+    <div class="study-nav">
+      <button class="btn btn-secondary" onclick="prevCard()" ${state.studyIndex === 0 ? 'disabled style="opacity:0.35"' : ''}>← 上一个</button>
+      <button class="btn btn-primary" onclick="nextCard()">${state.studyIndex >= state.studyData.length - 1 ? '🎉 完成' : '下一个 →'}</button>
+    </div>`;
+}
+
+function toggleOption(el) { el.classList.toggle('selected'); }
+
+function submitQuiz() {
+  const options = document.querySelectorAll('.quiz-option');
+  const missedMeanings = [];
+  options.forEach(opt => {
+    const isCorrect = opt.dataset.correct === 'true';
+    const isSelected = opt.classList.contains('selected');
+    opt.style.pointerEvents = 'none';
+    if (isCorrect && isSelected) { opt.classList.add('correct'); opt.querySelector('.check').textContent = '✓'; }
+    else if (isCorrect && !isSelected) { opt.classList.add('correct'); opt.querySelector('.check').textContent = '✓'; missedMeanings.push(opt.dataset.option); }
+    else if (!isCorrect && isSelected) { opt.classList.add('wrong'); opt.querySelector('.check').textContent = '✗'; }
+  });
+
+  setTimeout(() => {
+    document.getElementById('flashcard').classList.add('flipped');
+    const data = state.studyData[state.studyIndex];
+    const back = document.querySelector('.flashcard-back');
+    back.innerHTML = renderAnalysis(data, data.meanings.map(m => m.chinese), missedMeanings);
+  }, 800);
+}
+
+function renderAnalysis(data, correctMeanings, missedMeanings = []) {
+  let h = '';
+  if (data.etymology) {
+    h += `<div class="analysis-section">
+      <div class="analysis-label"><span class="dot"></span>词根拆解<span class="line"></span></div>
+      <div class="etymology-parts">`;
+    const cls = ['tag-pink','tag-blue','tag-mint','tag-lilac'];
+    if (data.etymology.parts) data.etymology.parts.forEach((p,i) =>
+      h += `<span class="tag ${cls[i%4]}">${p.part} → ${p.meaning}</span>`);
+    h += `</div>`;
+    if (data.etymology.story) h += `<div class="story-box">${data.etymology.story}</div>`;
+    h += `</div>`;
+  }
+
+  if (data.meanings) {
+    h += `<div class="analysis-section">
+      <div class="analysis-label"><span class="dot"></span>义项与例句<span class="line"></span></div>`;
+    const sorted = [...data.meanings].sort((a,b) =>
+      (missedMeanings.includes(a.chinese)?-1:0) - (missedMeanings.includes(b.chinese)?-1:0));
+    sorted.forEach(m => {
+      const missed = missedMeanings.includes(m.chinese);
+      h += `<div class="meaning-item ${missed?'missed':''}">
+        ${missed?'<span class="tag tag-pink" style="margin-bottom:6px;display:inline-block">💡 你漏选了这个</span><br>':''}
+        <span class="pos">${m.pos||''}</span>
+        <div class="cn">${m.chinese}</div>
+        <div class="example">${m.example||''}</div>
+        <div class="example-cn">${m.example_cn||''}</div>
+      </div>`;
+    });
+    h += `</div>`;
+  }
+
+  if (data.synonyms && data.synonyms.length > 0) {
+    h += `<div class="analysis-section">
+      <div class="analysis-label"><span class="dot"></span>近义词辨析<span class="line"></span></div>`;
+    data.synonyms.forEach(s => {
+      h += `<div class="synonym-card">
+        <div class="syn-word">${s.word}</div>
+        <div class="syn-diff">${s.difference}</div>
+        <div class="syn-example">${s.example||''}</div>
+        ${s.example_cn?`<div class="syn-example">${s.example_cn}</div>`:''}
+      </div>`;
+    });
+    h += `</div>`;
+  }
+  return h;
+}
+
+function nextCard() {
+  if (state.studyIndex >= state.studyData.length - 1) { showToast('太棒了，全部学完啦！'); return; }
+  state.studyIndex++;
+  renderStudyCard();
+}
+function prevCard() { if (state.studyIndex > 0) { state.studyIndex--; renderStudyCard(); } }
+
+// ═══════════════════════════════════════════
+//  DICTIONARY
+// ═══════════════════════════════════════════
+async function dictSearch() {
+  const word = document.getElementById('dict-input').value.trim().toLowerCase();
+  if (!word) return;
+  const result = document.getElementById('dict-result');
+  if (state.wordBank[word]) { renderDictResult(state.wordBank[word]); return; }
+  if (!state.apiUrl) { result.innerHTML = `<div class="empty-state"><div class="icon">⚙️</div><p>请先在设置中填入 API 地址</p></div>`; return; }
+
+  result.innerHTML = `<div class="dict-loading"><div class="spinner"></div><p>正在查询 "${word}" ...</p></div>`;
+  try {
+    const response = await fetch(state.apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ words: [word], examType: state.examType }),
+    });
+    const data = await response.json();
+    if (data.error) throw new Error(data.error);
+    const wd = data.results[0];
+    if (wd && wd.word) {
+      state.wordBank[wd.word.toLowerCase()] = wd;
+      localStorage.setItem('wordBank', JSON.stringify(state.wordBank));
+      updateDataInfo();
+      renderDictResult(wd);
+    } else {
+      result.innerHTML = `<div class="empty-state"><div class="icon">😢</div><p>未找到 "${word}"</p></div>`;
+    }
+  } catch (err) {
+    result.innerHTML = `<div class="empty-state"><div class="icon">❌</div><p>${err.message}</p></div>`;
+  }
+}
+
+function renderDictResult(data) {
+  document.getElementById('dict-result').innerHTML = `
+    <div class="card card-dashed" style="text-align:center;padding:20px">
+      <h2 style="font-size:26px;font-weight:700;letter-spacing:2px">${data.word}</h2>
+      <div style="font-size:13px;color:var(--text-soft);margin-top:4px">${data.phonetic||''}</div>
+    </div>
+    <div class="card card-corner">${renderAnalysis(data,[],[])}</div>`;
+}
+
+// ═══════════════════════════════════════════
+//  SETTINGS
+// ═══════════════════════════════════════════
+function setExam(type) {
+  state.examType = type;
+  localStorage.setItem('examType', type);
+  document.querySelectorAll('.exam-option').forEach(b =>
+    b.classList.toggle('active', b.dataset.exam === type));
+  showToast('已切换到' + {cet6:'六级',ielts:'雅思',toefl:'托福'}[type]);
+}
+
+function saveApiUrl() {
+  state.apiUrl = document.getElementById('api-url').value.trim();
+  localStorage.setItem('apiUrl', state.apiUrl);
+  if (state.apiUrl) checkApiStatus();
+}
+
+async function checkApiStatus() {
+  const el = document.getElementById('api-status');
+  try {
+    const r = await fetch(state.apiUrl, { method: 'OPTIONS' });
+    if (r.ok || r.status === 204) { el.className = 'api-status connected'; el.textContent = '🟢 已连接'; }
+    else { el.className = 'api-status disconnected'; el.textContent = '🔴 连接失败'; }
+  } catch { el.className = 'api-status disconnected'; el.textContent = '🔴 无法连接'; }
+}
+
+function updateDataInfo() {
+  const el = document.getElementById('data-info');
+  if (el) el.textContent = `已存储 ${Object.keys(state.wordBank).length} 个单词的解析数据`;
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state.wordBank, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `cigen-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('数据已导出');
+}
+function importDataClick() { document.getElementById('import-data-input').click(); }
+function importData(event) {
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      state.wordBank = { ...state.wordBank, ...data };
+      localStorage.setItem('wordBank', JSON.stringify(state.wordBank));
+      updateDataInfo();
+      showToast(`导入 ${Object.keys(data).length} 个单词`);
+    } catch { showToast('格式错误'); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ═══════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════
+function showLoading(t) { document.getElementById('loading-text').textContent = t; document.getElementById('loading').classList.add('show'); }
+function updateLoading(t) { document.getElementById('loading-text').textContent = t; }
+function hideLoading() { document.getElementById('loading').classList.remove('show'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
